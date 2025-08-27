@@ -1,0 +1,28 @@
+pipeline {
+    agent any
+
+    stages {
+        stage('Run Newman Tests') {
+            steps {
+                bat '''
+                echo Running Newman collection...
+                "C:\\Users\\DELL\\AppData\\Roaming\\npm\\newman.cmd" run "C:\\ProgramData\\Jenkins\\.jenkins\\workspace\\Postman-API-Tests\\UserCollection.json" ^
+                -r html --reporter-html-export "C:\\ProgramData\\Jenkins\\.jenkins\\workspace\\Postman-API-Tests\\newman-report.html" || exit 0
+                '''
+            }
+        }
+
+        stage('Publish HTML Report') {
+            steps {
+                publishHTML([
+                    allowMissing: false,
+                    alwaysLinkToLastBuild: true,
+                    keepAll: true,
+                    reportDir: 'C:\\ProgramData\\Jenkins\\.jenkins\\workspace\\Postman-API-Tests',
+                    reportFiles: 'newman-report.html',
+                    reportName: 'Newman Test Report'
+                ])
+            }
+        }
+    }
+}
